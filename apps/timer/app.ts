@@ -28,6 +28,8 @@ function start(): void {
     console.log("elapsedTime: ", elapsedTime)
     updateDisplay()
   }, 1000)
+
+  updateButtons()
 }
 
 function stop(): void {
@@ -43,6 +45,8 @@ function stop(): void {
     intervalId = null
     console.log("timer stopped")
   }
+
+  updateButtons()
 }
 
 function reset(): void {
@@ -54,10 +58,25 @@ function reset(): void {
   // 経過時間をリセット
   elapsedTime = 0
   updateDisplay()
+  updateButtons()
 }
 
 function updateDisplay(): void {
   displayEl.textContent = formatTime(elapsedTime)
+}
+
+function updateButtons(): void {
+  if (isRunning) {
+    // Stopボタンが有効、Startボタン / Resetボタンが無効
+    startBtn.disabled = true
+    stopBtn.disabled = false
+    resetBtn.disabled = true
+  } else {
+    // Stopボタンが無効、Startボタンが有効、Resetボタンは経過時間が0でなければ有効
+    startBtn.disabled = false
+    stopBtn.disabled = true
+    resetBtn.disabled = elapsedTime === 0
+  }
 }
 
 /**
@@ -83,3 +102,4 @@ stopBtn.addEventListener("click", stop)
 resetBtn.addEventListener("click", reset)
 
 updateDisplay()
+updateButtons()
