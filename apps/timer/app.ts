@@ -1,5 +1,4 @@
-// 第19週：タイマー/ストップウォッチアプリ - 設計と基本実装（開始コード）
-// ここから一緒に実装していきます
+// 第19週：タイマー/ストップウォッチアプリ - ストップウォッチの基本実装
 
 // HTML要素の取得
 const displayEl = document.getElementById('display') as HTMLDivElement
@@ -15,17 +14,13 @@ let intervalId: number | null = null
 // 関数
 
 function start(): void {
-  console.log("start called, isRunning: ", isRunning)
-
   // 既に動いている場合は何もしない
   if (isRunning) return
 
   isRunning = true
-  console.log("timer started")
 
   intervalId = setInterval(() => {
     elapsedTime++
-    console.log("elapsedTime: ", elapsedTime)
     updateDisplay()
   }, 1000)
 
@@ -33,8 +28,6 @@ function start(): void {
 }
 
 function stop(): void {
-  console.log("stop called, isRunning: ", isRunning)
-
   // 動いていない場合は何もしない
   if (!isRunning) return
 
@@ -43,15 +36,12 @@ function stop(): void {
   if (intervalId !== null) {
     clearInterval(intervalId)
     intervalId = null
-    console.log("timer stopped")
   }
 
   updateButtons()
 }
 
 function reset(): void {
-  console.log("reset called")
-
   // まず停止
   stop()
 
