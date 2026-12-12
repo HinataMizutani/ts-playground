@@ -1,4 +1,36 @@
 // 第19週：タイマー/ストップウォッチアプリ - 設計と基本実装（開始コード）
+// ここから一緒に実装していきます
+
+// HTML要素の取得
+const displayEl = document.getElementById('display') as HTMLDivElement
+const startBtn = document.getElementById("startBtn") as HTMLButtonElement
+
+// グローバル変数
+let isRunning: boolean = false
+let elapsedTime: number = 0
+let intervalId: number | null = null
+
+// 関数
+
+function start(): void {
+  console.log("start called, isRunning: ", isRunning)
+
+  // 既に動いている場合は何もしない
+  if (isRunning) return
+
+  isRunning = true
+  console.log("timer started")
+
+  intervalId = setInterval(() => {
+    elapsedTime++
+    console.log("elapsedTime: ", elapsedTime)
+    updateDisplay()
+  }, 1000)
+}
+
+function updateDisplay(): void {
+  displayEl.textContent = formatTime(elapsedTime)
+}
 
 /**
  * 秒数を "HH:MM:SS" 形式の文字列に変換する関数
@@ -16,3 +48,8 @@ function formatTime(seconds: number): string {
     .map(n => String(n).padStart(2, "0"))
     .join(":")
 }
+
+// イベントリスナーの登録
+startBtn.addEventListener("click", start)
+
+updateDisplay()
