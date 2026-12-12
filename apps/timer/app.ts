@@ -4,6 +4,8 @@
 // HTML要素の取得
 const displayEl = document.getElementById('display') as HTMLDivElement
 const startBtn = document.getElementById("startBtn") as HTMLButtonElement
+const stopBtn = document.getElementById("stopBtn") as HTMLButtonElement
+const resetBtn = document.getElementById("resetBtn") as HTMLButtonElement
 
 // グローバル変数
 let isRunning: boolean = false
@@ -26,6 +28,32 @@ function start(): void {
     console.log("elapsedTime: ", elapsedTime)
     updateDisplay()
   }, 1000)
+}
+
+function stop(): void {
+  console.log("stop called, isRunning: ", isRunning)
+
+  // 動いていない場合は何もしない
+  if (!isRunning) return
+
+  isRunning = false
+
+  if (intervalId !== null) {
+    clearInterval(intervalId)
+    intervalId = null
+    console.log("timer stopped")
+  }
+}
+
+function reset(): void {
+  console.log("reset called")
+
+  // まず停止
+  stop()
+
+  // 経過時間をリセット
+  elapsedTime = 0
+  updateDisplay()
 }
 
 function updateDisplay(): void {
@@ -51,5 +79,7 @@ function formatTime(seconds: number): string {
 
 // イベントリスナーの登録
 startBtn.addEventListener("click", start)
+stopBtn.addEventListener("click", stop)
+resetBtn.addEventListener("click", reset)
 
 updateDisplay()
