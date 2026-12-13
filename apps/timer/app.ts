@@ -1,21 +1,34 @@
-// 第19週：タイマー/ストップウォッチアプリ - ストップウォッチの基本実装
+// 第20週：タイマー/ストップウォッチアプリ - カウントダウンタイマー
 
 // HTML要素の取得
 const displayEl = document.getElementById('display') as HTMLDivElement
 const startBtn = document.getElementById("startBtn") as HTMLButtonElement
 const stopBtn = document.getElementById("stopBtn") as HTMLButtonElement
 const resetBtn = document.getElementById("resetBtn") as HTMLButtonElement
+const stopwatchModeBtn = document.getElementById("stopwatchMode") as HTMLButtonElement
+const timerModeBtn = document.getElementById("timerMode") as HTMLButtonElement
+const timerSettingsEl = document.getElementById("timerSettings") as HTMLDivElement
+const setTimerBtn = document.getElementById("setTimerBtn") as HTMLButtonElement
+
+// 型
+type Mode = "stopwatch" | "timer"
 
 // グローバル変数
 let isRunning: boolean = false
 let elapsedTime: number = 0
 let intervalId: number | null = null
+let timerDuration: number = 0
+let remainingTime: number = 0
+let mode: Mode = "stopwatch"
 
 // 関数
 
 function start(): void {
   // 既に動いている場合は何もしない
   if (isRunning) return
+
+  // タイマーモードで残り時間が0の場合は開始しない
+  if (mode === "timer" && remainingTime <= 0) return
 
   isRunning = true
 
@@ -45,14 +58,21 @@ function reset(): void {
   // まず停止
   stop()
 
-  // 経過時間をリセット
-  elapsedTime = 0
+  if (mode === "stopwatch") {
+    // 経過時間をリセット
+    elapsedTime = 0
+  } else {
+    // 残り時間を設定時間に戻す
+    remainingTime = timerDuration
+  }
+
   updateDisplay()
   updateButtons()
 }
 
 function updateDisplay(): void {
-  displayEl.textContent = formatTime(elapsedTime)
+  const time = mode === "stopwatch" ? elapsedTime : remainingTime
+  displayEl.textContent = formatTime(time)
 }
 
 function updateButtons(): void {
@@ -61,12 +81,47 @@ function updateButtons(): void {
     startBtn.disabled = true
     stopBtn.disabled = false
     resetBtn.disabled = true
+    // タイマー設定ボタンも無効にする
+    setTimerBtn.disabled = true
   } else {
-    // Stopボタンが無効、Startボタンが有効、Resetボタンは経過時間が0でなければ有効
-    startBtn.disabled = false
+    // Stopボタンが無効
     stopBtn.disabled = true
-    resetBtn.disabled = elapsedTime === 0
+    // Startボタンは、タイマーモードで残り時間が0のときだけ無効
+    startBtn.disabled = mode === "timer" && remainingTime <= 0
+    // Resetボタンは、戻す先の時間に既になっているときは無効
+    resetBtn.disabled =
+      mode === "stopwatch"
+        ? elapsedTime === 0
+        : remainingTime === timerDuration
+    // タイマー設定ボタンは有効にする
+    setTimerBtn.disabled = false
   }
+}
+
+function switchMode(newMode: Mode): void {
+  if (isRunning) {
+    alert("停止してからモードを切り替えてください")
+    return
+  }
+
+  mode = newMode
+  reset()
+  updateUI()
+}
+
+function updateUI(): void {
+  if (mode === "stopwatch") {
+    timerSettingsEl.style.display = "none"
+    stopwatchModeBtn.classList.add("active")
+    timerModeBtn.classList.remove("active")
+  } else {
+    timerSettingsEl.style.display = "block"
+    stopwatchModeBtn.classList.remove("active")
+    timerModeBtn.classList.add("active")
+  }
+
+  updateDisplay()
+  updateButtons()
 }
 
 /**
@@ -90,6 +145,7 @@ function formatTime(seconds: number): string {
 startBtn.addEventListener("click", start)
 stopBtn.addEventListener("click", stop)
 resetBtn.addEventListener("click", reset)
+stopwatchModeBtn.addEventListener("click", () => switchMode("stopwatch"))
+timerModeBtn.addEventListener("click", () => switchMode("timer"))
 
-updateDisplay()
-updateButtons()
+updateUI()
