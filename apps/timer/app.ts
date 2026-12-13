@@ -44,7 +44,7 @@ function start(): void {
         remainingTime = 0
         updateDisplay()
         stop()
-       setTimeout(playAlarm, 100)
+        setTimeout(playAlarm, 100)
         return
       }
     }
@@ -127,6 +127,13 @@ function setTimer(): void {
 function updateDisplay(): void {
   const time = mode === "stopwatch" ? elapsedTime : remainingTime
   displayEl.textContent = formatTime(time)
+
+  // タイマーモードで残り10秒以下になったら警告表示にする
+  if (mode === "timer" && remainingTime <= 10 && remainingTime > 0) {
+    displayEl.classList.add("warning")
+  } else {
+    displayEl.classList.remove("warning")
+  }
 }
 
 function updateButtons(): void {
