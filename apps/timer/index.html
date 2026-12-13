@@ -3,31 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ストップウォッチ</title>
+    <title>タイマー/ストップウォッチ</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="container">
-        <h1>ストップウォッチ</h1>
+        <h1>タイマー/ストップウォッチ</h1>
 
-        <div class="stopwatch">
-            <div id="display" class="display">00:00:00</div>
+        <!-- モード切り替え -->
+        <div class="mode-switch">
+            <button id="stopwatchMode" class="mode-btn active">ストップウォッチ</button>
+            <button id="timerMode" class="mode-btn">タイマー</button>
+        </div>
 
-            <div class="controls">
-                <button id="startBtn" class="btn btn-start">スタート</button>
-                <button id="stopBtn" class="btn btn-stop">ストップ</button>
-                <button id="resetBtn" class="btn btn-reset">リセット</button>
+        <!-- タイマー表示 -->
+        <div id="display" class="display">00:00:00</div>
+
+        <!-- タイマー設定（タイマーモードのみ表示） -->
+        <div id="timerSettings" class="timer-settings">
+            <h3>時間設定</h3>
+            <div class="time-inputs">
+                <label>
+                    <span>分</span>
+                    <input type="number" id="minutes" min="0" max="59" value="1">
+                </label>
+                <label>
+                    <span>秒</span>
+                    <input type="number" id="seconds" min="0" max="59" value="0">
+                </label>
             </div>
+            <button id="setTimerBtn" class="btn btn-secondary">設定</button>
         </div>
 
-        <div class="info">
-            <p><strong>使い方:</strong></p>
-            <ul>
-                <li>スタート: 計測を開始します</li>
-                <li>ストップ: 計測を一時停止します</li>
-                <li>リセット: 時間を0に戻します</li>
-            </ul>
+        <!-- コントロールボタン -->
+        <div class="controls">
+            <button id="startBtn" class="btn btn-start">スタート</button>
+            <button id="stopBtn" class="btn btn-stop">ストップ</button>
+            <button id="resetBtn" class="btn btn-reset">リセット</button>
         </div>
+
     </div>
     <script type="module" src="./app.ts"></script>
 </body>
