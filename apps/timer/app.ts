@@ -35,7 +35,20 @@ function start(): void {
   isRunning = true
 
   intervalId = setInterval(() => {
-    elapsedTime++
+    if (mode === "stopwatch") {
+      elapsedTime++
+    } else {
+      remainingTime--
+
+      if (remainingTime <= 0) {
+        remainingTime = 0
+        updateDisplay()
+        stop()
+       setTimeout(playAlarm, 100)
+        return
+      }
+    }
+
     updateDisplay()
   }, 1000)
 
@@ -70,6 +83,10 @@ function reset(): void {
 
   updateDisplay()
   updateButtons()
+}
+
+function playAlarm(): void {
+  alert("⏰ 時間です！")
 }
 
 function setTimer(): void {
