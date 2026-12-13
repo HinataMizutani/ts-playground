@@ -8,6 +8,8 @@ const resetBtn = document.getElementById("resetBtn") as HTMLButtonElement
 const stopwatchModeBtn = document.getElementById("stopwatchMode") as HTMLButtonElement
 const timerModeBtn = document.getElementById("timerMode") as HTMLButtonElement
 const timerSettingsEl = document.getElementById("timerSettings") as HTMLDivElement
+const minutesInput = document.getElementById("minutes") as HTMLInputElement
+const secondsInput = document.getElementById("seconds") as HTMLInputElement
 const setTimerBtn = document.getElementById("setTimerBtn") as HTMLButtonElement
 
 // 型
@@ -66,6 +68,41 @@ function reset(): void {
     remainingTime = timerDuration
   }
 
+  updateDisplay()
+  updateButtons()
+}
+
+function setTimer(): void {
+  const minutes = Number(minutesInput.value)
+  const seconds = Number(secondsInput.value)
+
+  if (
+    minutesInput.value.trim() === "" ||
+    secondsInput.value.trim() === "" ||
+    !Number.isInteger(minutes) ||
+    !Number.isInteger(seconds)
+  ) {
+    alert("数値を入力してください")
+    return
+  }
+
+  if (minutes < 0 || seconds < 0) {
+    alert("0以上の数を入力してください")
+    return
+  }
+
+  if (minutes > 59 || seconds > 59) {
+    alert("分と秒は59以下で入力してください")
+    return
+  }
+
+  if (minutes === 0 && seconds === 0) {
+    alert("0より大きい時間を設定してください")
+    return
+  }
+
+  timerDuration = minutes * 60 + seconds
+  remainingTime = timerDuration
   updateDisplay()
   updateButtons()
 }
@@ -147,5 +184,6 @@ stopBtn.addEventListener("click", stop)
 resetBtn.addEventListener("click", reset)
 stopwatchModeBtn.addEventListener("click", () => switchMode("stopwatch"))
 timerModeBtn.addEventListener("click", () => switchMode("timer"))
+setTimerBtn.addEventListener("click", setTimer)
 
 updateUI()
