@@ -126,18 +126,40 @@ function toggleTodo(id: number): void {
 }
 
 /**
- * 指定した id の Todo を削除する
+ * 指定した id の Todo を、確認してから削除する
  */
 function deleteTodo(id: number): void {
+  const todo = todos.find(t => t.id === id)
+  if (!todo) {
+    return
+  }
+
+  const confirmed = confirm(`「${todo.text}」を削除しますか？`)
+  if (!confirmed) {
+    return
+  }
+
   todos = todos.filter(t => t.id !== id)
   saveTodos()
   render()
 }
 
 /**
- * 完了済みの Todo をまとめて削除する
+ * 完了済みの Todo を、確認してからまとめて削除する
  */
 function clearCompleted(): void {
+  const completedCount = todos.filter(t => t.completed).length
+
+  if (completedCount === 0) {
+    showError("削除する完了済みTodoがありません")
+    return
+  }
+
+  const confirmed = confirm(`${completedCount}件の完了済みTodoを削除しますか？`)
+  if (!confirmed) {
+    return
+  }
+
   todos = todos.filter(t => !t.completed)
   saveTodos()
   render()
