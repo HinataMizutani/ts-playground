@@ -55,13 +55,54 @@ function addTodoToList(text: string): Todo {
 }
 
 /**
+ * 同じ内容のTodoが既にあるか確認する
+ */
+function isDuplicate(text: string): boolean {
+  return todos.some(todo => todo.text.toLowerCase() === text.toLowerCase())
+}
+
+/**
+ * エラーメッセージを3秒間表示する
+ */
+function showError(message: string): void {
+  const errorEl = document.getElementById("error") as HTMLElement
+  errorEl.textContent = message
+  errorEl.style.display = "block"
+
+  setTimeout(() => {
+    errorEl.style.display = "none"
+  }, 3000)
+}
+
+/**
+ * Todoの入力内容をチェックする
+ */
+function validateTodoText(text: string): boolean {
+  if (text === "") {
+    showError("Todoを入力してください")
+    return false
+  }
+
+  if (text.length > 100) {
+    showError("100文字以内で入力してください")
+    return false
+  }
+
+  if (isDuplicate(text)) {
+    showError("同じTodoが既に存在します")
+    return false
+  }
+
+  return true
+}
+
+/**
  * 入力欄の内容をTodoとして追加する（画面操作）
  */
 function handleAddTodo(): void {
   const text = todoInput.value.trim()
 
-  // 空文字のTodoは追加しない
-  if (text === "") {
+  if (!validateTodoText(text)) {
     return
   }
 
