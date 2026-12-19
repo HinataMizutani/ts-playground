@@ -1,5 +1,5 @@
-// 第17週：Todoアプリ - 更新と削除
-// 第16週のコードの続き。完了切り替え・削除・フィルタリング・完了済みの一括削除を追加
+// 第18週：Todoアプリ - 仕上げとリファクタリング
+// 第17週のコードを、データ操作と画面操作に分けて整理する
 
 import { save, load } from "./storage.ts";
 
@@ -32,16 +32,17 @@ const filterActive = document.getElementById("filterActive") as HTMLButtonElemen
 const filterCompleted = document.getElementById("filterCompleted") as HTMLButtonElement
 const clearCompletedBtn = document.getElementById("clearCompletedBtn") as HTMLButtonElement
 
-// 関数
-function addTodo(): void {
-  // 入力値を取得
-  const text = todoInput.value.trim()
-  // もしも空文字であれば、処理を終了させる（内容のないTodoを追加する必要がないから）
-  if (text === "") {
-    return
-  }
+/**
+ * Todo一覧を localStorage に保存する
+ */
+function saveTodos(): void {
+  save(STORAGE_KEY, todos)
+}
 
-  // 新しいTodoを作成する
+/**
+ * 新しいTodoを作って一覧に追加する（データ操作）
+ */
+function addTodoToList(text: string): Todo {
   const newTodo: Todo = {
     id: nextId++,
     text,
@@ -49,13 +50,24 @@ function addTodo(): void {
     createdAt: new Date().toISOString()
   }
 
-  // Todo をローカルの状態に追加
   todos.push(newTodo)
-  // ローカルの状態を localStorage（永続層）に保存
-  save(STORAGE_KEY, todos)
-  // 入力欄をリセット
+  return newTodo
+}
+
+/**
+ * 入力欄の内容をTodoとして追加する（画面操作）
+ */
+function handleAddTodo(): void {
+  const text = todoInput.value.trim()
+
+  // 空文字のTodoは追加しない
+  if (text === "") {
+    return
+  }
+
+  addTodoToList(text)
+  saveTodos()
   todoInput.value = ""
-  // 再描画
   render()
 }
 
@@ -67,7 +79,7 @@ function toggleTodo(id: number): void {
 
   if (todo) {
     todo.completed = !todo.completed
-    save(STORAGE_KEY, todos)
+    saveTodos()
     render()
   }
 }
@@ -77,7 +89,7 @@ function toggleTodo(id: number): void {
  */
 function deleteTodo(id: number): void {
   todos = todos.filter(t => t.id !== id)
-  save(STORAGE_KEY, todos)
+  saveTodos()
   render()
 }
 
@@ -86,7 +98,7 @@ function deleteTodo(id: number): void {
  */
 function clearCompleted(): void {
   todos = todos.filter(t => !t.completed)
-  save(STORAGE_KEY, todos)
+  saveTodos()
   render()
 }
 
@@ -141,58 +153,87 @@ function setFilter(filter: FilterType): void {
   render()
 }
 
-function render(): void {
-  // Todoリストをクリア
+/**
+ * Todoリストの表示を消す
+ */
+function clearList(): void {
   todoList.innerHTML = ""
+}
+
+/**
+ * 表示するTodoが無いときのメッセージを表示する
+ */
+function showEmptyMessage(): void {
+  const emptyLi = document.createElement("li")
+  emptyLi.className = "empty-message"
+  emptyLi.textContent = getEmptyMessage()
+  todoList.appendChild(emptyLi)
+}
+
+/**
+ * Todoのチェックボックスを作る
+ */
+function createCheckbox(todo: Todo): HTMLInputElement {
+  const checkbox = document.createElement("input")
+  checkbox.type = "checkbox"
+  checkbox.checked = todo.completed
+  checkbox.dataset.id = String(todo.id)
+  return checkbox
+}
+
+/**
+ * Todoのテキスト表示を作る
+ */
+function createTextSpan(todo: Todo): HTMLSpanElement {
+  const span = document.createElement("span")
+  span.textContent = todo.text
+  return span
+}
+
+/**
+ * Todoの削除ボタンを作る
+ */
+function createDeleteButton(todo: Todo): HTMLButtonElement {
+  const deleteBtn = document.createElement("button")
+  deleteBtn.textContent = "削除"
+  deleteBtn.className = "delete-btn"
+  deleteBtn.dataset.id = String(todo.id)
+  return deleteBtn
+}
+
+/**
+ * Todoを1件表示する
+ */
+function renderTodoItem(todo: Todo): void {
+  const li = document.createElement("li")
+  li.className = "todo-item"
+
+  if (todo.completed) {
+    li.classList.add("completed")
+  }
+
+  li.appendChild(createCheckbox(todo))
+  li.appendChild(createTextSpan(todo))
+  li.appendChild(createDeleteButton(todo))
+
+  todoList.appendChild(li)
+}
+
+/**
+ * 現在のフィルタに合わせてTodo一覧を表示する
+ */
+function render(): void {
+  clearList()
 
   const displayTodos = getFilteredTodos()
 
   if (displayTodos.length === 0) {
-    const emptyLi = document.createElement("li")
-    emptyLi.className = "empty-message"
-    emptyLi.textContent = getEmptyMessage()
-    todoList.appendChild(emptyLi)
-
-    // 「残り: x件」の表示を更新する
+    showEmptyMessage()
     updateRemaining()
-
     return
   }
 
-  // 各Todoを表示
-  displayTodos.forEach(todo => {
-    // li 要素を作成（最終的に todoList に追加したいもの）
-    const li = document.createElement("li")
-    li.className = "todo-item"
-    // もしも、既に Todo が完了済であれば、 "completed" クラスを追加する
-    if (todo.completed) {
-      li.classList.add("completed")
-    }
-
-    // TodoList に追加するアイテム要素を構成する - チェックボックス
-    const checkbox = document.createElement("input")
-    checkbox.type = "checkbox"
-    checkbox.checked = todo.completed
-    checkbox.dataset.id = String(todo.id)
-
-    // TodoList に追加するアイテム要素を構成する - テキスト
-    const span = document.createElement("span")
-    span.textContent = todo.text
-
-    // TodoList に追加するアイテム要素を構成する - 削除ボタン
-    const deleteBtn = document.createElement("button")
-    deleteBtn.textContent = "削除"
-    deleteBtn.className = "delete-btn"
-    deleteBtn.dataset.id = String(todo.id)
-
-    // li 要素に、作成したチェックボックス、テキスト、削除ボタンを追加してから、todoList に追加する
-    li.appendChild(checkbox)
-    li.appendChild(span)
-    li.appendChild(deleteBtn)
-
-    todoList.appendChild(li)
-  })
-
+  displayTodos.forEach(renderTodoItem)
   updateRemaining()
 }
 
@@ -205,10 +246,10 @@ function updateRemaining(): void {
 }
 
 // イベント登録 - 追加
-addBtn.addEventListener("click", addTodo)
+addBtn.addEventListener("click", handleAddTodo)
 todoInput.addEventListener("keypress", (e: KeyboardEvent) => {
   if (e.key === "Enter") {
-    addTodo()
+    handleAddTodo()
   }
 })
 
