@@ -40,8 +40,14 @@
             <button id="startBtn" class="btn btn-start">スタート</button>
             <button id="stopBtn" class="btn btn-stop">ストップ</button>
             <button id="resetBtn" class="btn btn-reset">リセット</button>
+            <button id="lapBtn" class="btn btn-lap">ラップ</button>
         </div>
 
+        <!-- ラップタイム（ストップウォッチモードのみ表示） -->
+        <div id="laps" class="laps">
+            <h3>ラップタイム</h3>
+            <ul id="lapList"></ul>
+        </div>
     </div>
     <script type="module" src="./app.ts"></script>
 </body>
