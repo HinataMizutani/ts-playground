@@ -1,4 +1,4 @@
-// 第20週：タイマー/ストップウォッチアプリ - カウントダウンタイマー
+// 第21週：タイマー/ストップウォッチアプリ - ラップタイム
 
 // HTML要素の取得
 const displayEl = document.getElementById('display') as HTMLDivElement
@@ -11,9 +11,18 @@ const timerSettingsEl = document.getElementById("timerSettings") as HTMLDivEleme
 const minutesInput = document.getElementById("minutes") as HTMLInputElement
 const secondsInput = document.getElementById("seconds") as HTMLInputElement
 const setTimerBtn = document.getElementById("setTimerBtn") as HTMLButtonElement
+const lapBtn = document.getElementById("lapBtn") as HTMLButtonElement
+const lapsEl = document.getElementById("laps") as HTMLDivElement
+const lapList = document.getElementById("lapList") as HTMLUListElement
 
 // 型
 type Mode = "stopwatch" | "timer"
+
+interface Lap {
+  id: number
+  time: number
+  lapTime: number
+}
 
 // グローバル変数
 let isRunning: boolean = false
@@ -22,6 +31,8 @@ let intervalId: number | null = null
 let timerDuration: number = 0
 let remainingTime: number = 0
 let mode: Mode = "stopwatch"
+let laps: Lap[] = []
+let lapCounter: number = 1
 
 // 関数
 
@@ -74,8 +85,11 @@ function reset(): void {
   stop()
 
   if (mode === "stopwatch") {
-    // 経過時間をリセット
+    // 経過時間とラップをリセット
     elapsedTime = 0
+    laps = []
+    lapCounter = 1
+    renderLaps()
   } else {
     // 残り時間を設定時間に戻す
     remainingTime = timerDuration
@@ -142,6 +156,8 @@ function updateButtons(): void {
     startBtn.disabled = true
     stopBtn.disabled = false
     resetBtn.disabled = true
+    // ラップはストップウォッチ計測中だけ押せる
+    lapBtn.disabled = mode !== "stopwatch"
     // タイマー設定ボタンも無効にする
     setTimerBtn.disabled = true
   } else {
@@ -152,8 +168,9 @@ function updateButtons(): void {
     // Resetボタンは、戻す先の時間に既になっているときは無効
     resetBtn.disabled =
       mode === "stopwatch"
-        ? elapsedTime === 0
+        ? elapsedTime === 0 && laps.length === 0
         : remainingTime === timerDuration
+    lapBtn.disabled = true
     // タイマー設定ボタンは有効にする
     setTimerBtn.disabled = false
   }
@@ -173,16 +190,63 @@ function switchMode(newMode: Mode): void {
 function updateUI(): void {
   if (mode === "stopwatch") {
     timerSettingsEl.style.display = "none"
+    lapsEl.style.display = "block"
     stopwatchModeBtn.classList.add("active")
     timerModeBtn.classList.remove("active")
   } else {
     timerSettingsEl.style.display = "block"
+    lapsEl.style.display = "none"
     stopwatchModeBtn.classList.remove("active")
     timerModeBtn.classList.add("active")
   }
 
   updateDisplay()
   updateButtons()
+}
+
+/**
+ * 現在の経過時間をラップとして記録する
+ */
+function recordLap(): void {
+  if (!isRunning || mode !== "stopwatch") return
+
+  const lapTime = laps.length === 0
+    ? elapsedTime
+    : elapsedTime - laps[laps.length - 1].time
+
+  const lap: Lap = {
+    id: lapCounter++,
+    time: elapsedTime,
+    lapTime,
+  }
+
+  laps.push(lap)
+  renderLaps()
+}
+
+/**
+ * ラップ一覧を表示する
+ */
+function renderLaps(): void {
+  lapList.innerHTML = ""
+
+  if (laps.length === 0) {
+    const li = document.createElement("li")
+    li.textContent = "ラップタイムなし"
+    li.className = "empty"
+    lapList.appendChild(li)
+    return
+  }
+
+  laps.forEach(lap => {
+    const li = document.createElement("li")
+    li.innerHTML = `
+      <span class="lap-id">Lap ${lap.id}</span>
+      <span class="lap-time">${formatTime(lap.lapTime)}</span>
+      <span class="total-time">（合計: ${formatTime(lap.time)}）</span>
+    `
+    lapList.appendChild(li)
+  })
 }
 
 /**
@@ -209,5 +273,7 @@ resetBtn.addEventListener("click", reset)
 stopwatchModeBtn.addEventListener("click", () => switchMode("stopwatch"))
 timerModeBtn.addEventListener("click", () => switchMode("timer"))
 setTimerBtn.addEventListener("click", setTimer)
+lapBtn.addEventListener("click", recordLap)
 
+renderLaps()
 updateUI()
