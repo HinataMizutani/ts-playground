@@ -90,6 +90,7 @@ function reset(): void {
     laps = []
     lapCounter = 1
     renderLaps()
+    saveLaps()
   } else {
     // 残り時間を設定時間に戻す
     remainingTime = timerDuration
@@ -221,6 +222,7 @@ function recordLap(): void {
   }
 
   laps.push(lap)
+  saveLaps()
   renderLaps()
 }
 
@@ -250,6 +252,32 @@ function renderLaps(): void {
 }
 
 /**
+ * ラップ一覧を localStorage に保存する
+ */
+function saveLaps(): void {
+  localStorage.setItem("laps", JSON.stringify(laps))
+}
+
+/**
+ * localStorage からラップ一覧を復元する
+ */
+function loadLaps(): void {
+  const saved = localStorage.getItem("laps")
+
+  if (saved) {
+    laps = JSON.parse(saved) as Lap[]
+
+    if (laps.length > 0) {
+      lapCounter = Math.max(...laps.map(lap => lap.id)) + 1
+      // 最後のラップの合計時間から計測を続けられるようにする
+      elapsedTime = laps[laps.length - 1].time
+    }
+  }
+
+  renderLaps()
+}
+
+/**
  * 秒数を "HH:MM:SS" 形式の文字列に変換する関数
  *
  * @param seconds
@@ -275,5 +303,5 @@ timerModeBtn.addEventListener("click", () => switchMode("timer"))
 setTimerBtn.addEventListener("click", setTimer)
 lapBtn.addEventListener("click", recordLap)
 
-renderLaps()
+loadLaps()
 updateUI()
